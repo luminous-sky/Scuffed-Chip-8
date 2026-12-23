@@ -8,6 +8,7 @@ add_executable(Chip8)
 target_sources(Chip8
     PRIVATE
         src/main.c
+        src/disassembler/disassemble.c
 )
 
 target_compile_options(Chip8 PRIVATE -Wall)
