@@ -53,3 +53,14 @@ dkms.conf
 
 # debug information files
 *.dwo
+
+
+# Build ignores
+build/
+install/
+
+# Ignore third-party code
+thirdparty/
+
+# Hackatime ignores
+.wakatime-project
