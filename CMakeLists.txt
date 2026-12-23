@@ -1,0 +1,17 @@
+cmake_minimum_required(VERSION 3.23)
+project(ScuffedChip8 LANGUAGES C)
+
+option(DEBUG "Enables debug flags" FALSE)
+
+
+add_executable(Chip8)
+target_sources(Chip8
+    PRIVATE
+        src/main.c
+)
+
+target_compile_options(Chip8 PRIVATE -Wall)
+if(DEBUG)
+    target_compile_options(Chip8 PRIVATE -g -fsanitize=address)
+    target_link_options(Chip8 PRIVATE -fsanitize=address)
+endif()
