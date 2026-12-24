@@ -207,6 +207,54 @@ void hardware(unsigned short opcode, char *buf) {
 }
 
 
+void hardware_assignment(unsigned short opcode, char *buf) {
+    unsigned short x = (opcode >> 8) & 0xF;
+
+    switch (opcode & 0xFF) {
+        case 0x07: {
+            buf += sprintf(buf, "ld\t%%v%d,%%dt", x);
+            break;
+        }
+        case 0x0A: {
+            buf += sprintf(buf, "ld\t%%v%d,%%k", x);
+            break;
+        }
+        case 0x65: {
+            buf += sprintf(buf, "ld\t%%v%d,[%%i]", x);
+            break;
+        }
+        case 0x15: {
+            buf += sprintf(buf, "ld\t%%dt,%%v%d", x);
+            break;
+        }
+        case 0x18: {
+            buf += sprintf(buf, "ld\t%%st,%%v%d", x);
+            break;
+        }
+        case 0x1E: {
+            buf += sprintf(buf, "add\t%%i,%%v%d", x);
+            break;
+        }
+        case 0x29: {
+            buf += sprintf(buf, "ld\t%%f,%%v%d", x);
+            break;
+        }
+        case 0x33: {
+            buf += sprintf(buf, "ld\t%%b,%%v%d", x);
+            break;
+        }
+        case 0x55: {
+            buf += sprintf(buf, "ld\t[%%i],%%v%d", x);
+            break;
+        }
+        default: {
+            sprintf(buf, "invalid");
+            break;
+        }
+    }
+}
+
+
 void print_opcode(unsigned short opcode) {
     char buf[32] = {'\0'};
 
@@ -246,6 +294,9 @@ void print_opcode(unsigned short opcode) {
         case 0xD:
         case 0xE:
             hardware(opcode, buf);
+            break;
+        case 0xF:
+            hardware_assignment(opcode, buf);
             break;
     }
 
