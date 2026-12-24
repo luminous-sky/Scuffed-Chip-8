@@ -14,7 +14,10 @@ void alu(unsigned short opcode, char *buf) {
 
     bool valid = true;
     bool immediate = false;
+    bool registerI = false;
     switch (opcode >> 12) {
+        case 0xA:
+            registerI = true;
         case 0x6:
             immediate = true;
             buf += sprintf(buf, "ld");
@@ -25,6 +28,10 @@ void alu(unsigned short opcode, char *buf) {
             break;
         case 0x8:
             break;
+        case 0xC:
+            immediate = true;
+            buf += sprintf(buf, "rnd");
+            break;
         default:
             valid = false;
             buf += sprintf(buf, "invalid");
@@ -33,7 +40,12 @@ void alu(unsigned short opcode, char *buf) {
 
     if (!valid) return;
     if (immediate) {
-        sprintf(buf, "\t%%v%d,$%x", x, data);
+        if (registerI) {
+            sprintf(buf, "\t%%i,$%x", data);
+        } else {
+            sprintf(buf, "\t%%v%d,$%x", x, data);
+        }
+        
         return;
     }
 
@@ -87,8 +99,11 @@ void alu(unsigned short opcode, char *buf) {
 void control(unsigned short opcode, char *buf) {
     unsigned short dst = opcode & 0x0FFF;
 
+    bool registerV0 = false;
     bool valid = true;
     switch (opcode >> 12) {
+        case 0xB:
+            registerV0 = true;
         case 0x1: {
             buf += sprintf(buf, "jp");
             break;
@@ -105,7 +120,12 @@ void control(unsigned short opcode, char *buf) {
     }
 
     if (!valid) return;
-    sprintf(buf, "\t%x", dst);
+
+    if (registerV0) {
+        sprintf(buf, "\tv0,$%x", dst);
+    } else {
+        sprintf(buf, "\t$%x", dst);
+    }
 }
 
 
@@ -130,6 +150,11 @@ void compare(unsigned short opcode, char *buf) {
             buf += sprintf(buf, "se");
             break;
         }
+        case 0x9: {
+            useRegister = true;
+            buf += sprintf(buf, "sne");
+            break;
+        }
         default: {
             valid = false;
             sprintf(buf, "invalid");
@@ -143,6 +168,41 @@ void compare(unsigned short opcode, char *buf) {
         sprintf(buf, "\t%%v%d,%%v%d", x, y);
     } else {
         sprintf(buf, "\t%%v%d,$%x", x, exp);
+    }
+}
+
+
+void hardware(unsigned short opcode, char *buf) {
+    unsigned short x = (opcode >> 8) & 0xF;
+
+    switch (opcode >> 12) {
+        case 0xD: {
+            unsigned short y = (opcode >> 4) & 0xF;
+            unsigned short len = opcode & 0xF;
+
+            sprintf(buf, "drw\t%%v%d,%%v%d,%x", x, y, len);
+            break;
+        }
+        case 0xE: {
+            switch (opcode & 0xFF) {
+                case 0x9E: {
+                    sprintf(buf, "skp\t%%v%d", x);
+                    break;
+                }
+                case 0xA1: {
+                    sprintf(buf, "sknp\t%%v%d", x);
+                    break;
+                }
+                default: {
+                    sprintf(buf, "invalid");
+                    break;
+                }
+            }
+        }
+        default: {
+            sprintf(buf, "invalid");
+            break;
+        }
     }
 }
 
@@ -167,17 +227,25 @@ void print_opcode(unsigned short opcode) {
         }
         case 0x1:
         case 0x2:
+        case 0xB:
             control(opcode, buf);
             break;
         case 0x3:
         case 0x4:
         case 0x5:
+        case 0x9:
             compare(opcode, buf);
             break;
         case 0x6:
         case 0x7:
         case 0x8:
+        case 0xA:
+        case 0xC:
             alu(opcode, buf);
+            break;
+        case 0xD:
+        case 0xE:
+            hardware(opcode, buf);
             break;
     }
 
