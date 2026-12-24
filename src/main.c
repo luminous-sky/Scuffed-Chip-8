@@ -1,6 +1,6 @@
 #include <stdio.h>
-#include <stdlib.h>
 
+#include "chip8.h"
 #include "disassembler/disassemble.h"
 
 int main(int argc, char **argv) {
@@ -21,18 +21,20 @@ int main(int argc, char **argv) {
     int filesize = ftell(game);
     fseek(game, 0, SEEK_SET);
 
-    unsigned short *data = malloc(filesize);
-    fread(data, filesize, 1, game);
+    Chip8Cpu cpu = {};
+    initChip8Cpu(&cpu);
+
+    fread(cpu.memory, filesize, 1, game);
     fclose(game);
 
 
     for (int i = 0; i < filesize / OPCODE_SIZE; i++) {
-        printf("%04x\t%04x\t", i, data[i]);
-        print_opcode(data[i]);
+        printf("%04x\t%04x\t", i, cpu.memory[i]);
+        print_opcode(cpu.memory[i]);
     }
 
 
-    free(data);
+    deinitChip8Cpu(&cpu);
 
     return 0;
 }

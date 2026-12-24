@@ -1,0 +1,26 @@
+#ifndef CHIP8_H
+#define CHIP8_H
+
+#define STACK_SIZE 16
+#define MEMORY_SIZE 4096
+
+typedef struct Chip8Cpu {
+    // Memory
+    unsigned short *memory;
+    unsigned short stack[STACK_SIZE];
+
+    // Internal registers
+    unsigned short pc;
+    unsigned short sp;
+
+    // Registers
+    unsigned char v[16];
+    unsigned char delayTimer;
+    unsigned char soundTimer;
+    unsigned short i;
+} Chip8Cpu;
+
+void initChip8Cpu(Chip8Cpu *cpu);
+void deinitChip8Cpu(Chip8Cpu *cpu);
+
+#endif
