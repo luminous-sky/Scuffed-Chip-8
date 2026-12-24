@@ -122,7 +122,7 @@ void control(unsigned short opcode, char *buf) {
     if (!valid) return;
 
     if (registerV0) {
-        sprintf(buf, "\tv0,$%x", dst);
+        sprintf(buf, "\t%%v0,$%x", dst);
     } else {
         sprintf(buf, "\t$%x", dst);
     }
