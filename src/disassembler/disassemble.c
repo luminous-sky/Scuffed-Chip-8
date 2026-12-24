@@ -180,7 +180,7 @@ void hardware(unsigned short opcode, char *buf) {
             unsigned short y = (opcode >> 4) & 0xF;
             unsigned short len = opcode & 0xF;
 
-            sprintf(buf, "drw\t%%v%d,%%v%d,%x", x, y, len);
+            sprintf(buf, "drw\t%%v%d,%%v%d,$%x", x, y, len);
             break;
         }
         case 0xE: {
