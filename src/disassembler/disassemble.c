@@ -199,6 +199,7 @@ void hardware(unsigned short opcode, char *buf) {
                 }
             }
         }
+        break;
         default: {
             sprintf(buf, "invalid");
             break;
