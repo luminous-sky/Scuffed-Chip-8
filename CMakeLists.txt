@@ -9,6 +9,7 @@ target_sources(Chip8
     PRIVATE
         src/main.c
         src/chip8.c
+        src/interpreter/interpreter.c
         src/disassembler/disassemble.c
 )
 

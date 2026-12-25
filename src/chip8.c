@@ -12,7 +12,7 @@ void initChip8Cpu(Chip8Cpu *cpu) {
 
     // Internal registers
     cpu -> pc = 0;
-    cpu -> sp = 0;
+    cpu -> sp = -1;
 
     // Registers
     for (int i = 0; i < 16; i++) {
@@ -27,4 +27,39 @@ void initChip8Cpu(Chip8Cpu *cpu) {
 void deinitChip8Cpu(Chip8Cpu *cpu) {
     free(cpu -> memory);
     cpu -> memory = NULL;
+}
+
+
+int pushStack(Chip8Cpu *cpu, unsigned short val) {
+    // Stack overflow
+    if (cpu -> sp >= STACK_SIZE-1) return -1;
+
+    cpu -> sp++;
+    cpu -> stack[cpu -> sp] = val;
+    return 0;
+}
+
+int popStack(Chip8Cpu *cpu, unsigned short *val) {
+    // Stack underflow
+    if (cpu -> sp < 0) return -1;
+
+    *val = cpu -> stack[cpu -> sp];
+    cpu -> sp--;
+    return 0;
+}
+
+
+int jump(Chip8Cpu *cpu, unsigned short target) {
+    // Invalid address
+    if (target >= MEMORY_SIZE) return -1;
+
+    cpu -> pc = target;
+    return 0;
+}
+
+int call(Chip8Cpu *cpu, unsigned short target) {
+    int res = pushStack(cpu, cpu -> pc);
+    if (res) return res;
+
+    return jump(cpu, target);
 }

@@ -11,7 +11,7 @@ typedef struct Chip8Cpu {
 
     // Internal registers
     unsigned short pc;
-    unsigned short sp;
+    char sp;
 
     // Registers
     unsigned char v[16];
@@ -22,5 +22,10 @@ typedef struct Chip8Cpu {
 
 void initChip8Cpu(Chip8Cpu *cpu);
 void deinitChip8Cpu(Chip8Cpu *cpu);
+
+int pushStack(Chip8Cpu *cpu, unsigned short val);
+int popStack(Chip8Cpu *cpu, unsigned short *val);
+int jump(Chip8Cpu *cpu, unsigned short target);
+int call(Chip8Cpu *cpu, unsigned short target);
 
 #endif
