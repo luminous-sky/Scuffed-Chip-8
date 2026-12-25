@@ -6,12 +6,12 @@
 
 typedef struct Chip8Cpu {
     // Memory
-    unsigned short *memory;
+    unsigned char *memory;
     unsigned short stack[STACK_SIZE];
 
     // Internal registers
     unsigned short pc;
-    char sp;
+    short sp;
 
     // Registers
     unsigned char v[16];

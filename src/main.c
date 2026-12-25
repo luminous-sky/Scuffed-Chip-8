@@ -28,9 +28,9 @@ int main(int argc, char **argv) {
     fclose(game);
 
 
-    for (int i = 0; i < filesize / OPCODE_SIZE; i++) {
-        printf("%04x\t%04x\t", i, cpu.memory[i]);
-        print_opcode(cpu.memory[i]);
+    for (int i = 0; i < filesize; i += OPCODE_SIZE) {
+        printf("%04x\t%04x\t", i, (cpu.memory[i] << 8) | cpu.memory[i+1]);
+        print_opcode((cpu.memory[i] << 8) | cpu.memory[i+1]);
     }
 
 
