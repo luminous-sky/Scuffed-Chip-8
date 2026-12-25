@@ -1,8 +1,11 @@
 #ifndef CHIP8_H
 #define CHIP8_H
 
+#include <stdio.h>
+
 #define STACK_SIZE 16
 #define MEMORY_SIZE 4096
+#define RESERVED_SIZE 512
 
 typedef struct Chip8Cpu {
     // Memory
@@ -22,6 +25,8 @@ typedef struct Chip8Cpu {
 
 void initChip8Cpu(Chip8Cpu *cpu);
 void deinitChip8Cpu(Chip8Cpu *cpu);
+
+int loadChip8File(Chip8Cpu *cpu, FILE *file);
 
 int pushStack(Chip8Cpu *cpu, unsigned short val);
 int popStack(Chip8Cpu *cpu, unsigned short *val);

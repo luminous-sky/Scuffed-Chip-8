@@ -1,5 +1,6 @@
 #include "chip8.h"
 
+#include <stdio.h>
 #include <stdlib.h>
 
 
@@ -27,6 +28,19 @@ void initChip8Cpu(Chip8Cpu *cpu) {
 void deinitChip8Cpu(Chip8Cpu *cpu) {
     free(cpu -> memory);
     cpu -> memory = NULL;
+}
+
+
+int loadChip8File(Chip8Cpu *cpu, FILE *file) {
+    if (!file) return -1;
+
+    fseek(file, 0, SEEK_END);
+    int filesize = ftell(file);
+    fseek(file, 0, SEEK_SET);
+
+    if (filesize >= MEMORY_SIZE - RESERVED_SIZE) return -1;
+    if (!fread(cpu -> memory + RESERVED_SIZE, filesize, 1, file)) return -1;
+    return filesize;
 }
 
 
