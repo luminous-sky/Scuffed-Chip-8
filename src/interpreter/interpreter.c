@@ -62,6 +62,71 @@ bool runAlu(Chip8Cpu *cpu, unsigned char opcode) {
     return true;
 }
 
+
+// Returns false when an invalid instruction occurs
+bool hardwareVars(Chip8Cpu *cpu, unsigned char opcode) {
+    unsigned char index = (opcode >> 8) & 0xF;
+    unsigned char *x = &(cpu -> v[index]);
+
+    switch (opcode & 0xFF) {
+        case 0x07:
+            *x = cpu -> delayTimer;
+            break;
+        case 0x0A:
+            // Handle key input
+            break;
+        case 0x15:
+            cpu -> delayTimer = *x;
+            break;
+        case 0x18:
+            cpu -> soundTimer = *x;
+            break;
+        case 0x1E:
+            cpu -> i += *x;
+            break;
+        case 0x29:
+            // Handle sprite
+            break;
+        case 0x33: {
+            // Memory overflow
+            if (cpu -> i >= MEMORY_SIZE-2) return false;
+
+            unsigned char temp = *x;
+            for (int digit = 2; digit >= 0; digit--) {
+                cpu -> memory[cpu -> i+digit] = temp % 10;
+                temp /= 10;
+            }
+
+            break;
+        }
+        case 0x55: {
+            // Memory overflow
+            if (cpu -> i >= MEMORY_SIZE - index) return false;
+
+            for (int offset = 0; offset <= index; offset++) {
+                cpu -> memory[cpu -> i+offset] = cpu -> v[offset];
+            }
+
+            break;
+        }
+        case 0x65: {
+            // Memory overflow
+            if (cpu -> i >= MEMORY_SIZE - index) return false;
+
+            for (int offset = 0; offset <= index; offset++) {
+                cpu -> v[offset] = cpu -> memory[cpu -> i+offset];
+            }
+
+            break;
+        }
+        default:
+            return false;
+    }
+
+    return true;
+}
+
+
 // Returns false when an invalid instruction occurs
 bool nextInstruction(Chip8Cpu *cpu) {
     if (cpu -> pc >= MEMORY_SIZE) return false;
@@ -133,7 +198,7 @@ bool nextInstruction(Chip8Cpu *cpu) {
             cpu -> v[(opcode >> 8) & 0xF] += (opcode & 0xFF);
             break;
         case 0x8:
-            runAlu(cpu, opcode);
+            if (!runAlu(cpu, opcode)) return false;
             break;
         
         case 0xC: {
@@ -142,6 +207,17 @@ bool nextInstruction(Chip8Cpu *cpu) {
             cpu -> v[(opcode >> 8) & 0xF] = random & (opcode & 0xFF);
             break;
         }
+        
+        case 0xD:
+            // Draw to display
+            break;
+        case 0xE:
+            // Handle keyboard input
+            break;
+        
+        case 0xF:
+            if (!hardwareVars(cpu, opcode)) return false;
+            break;
     }
 
     return true;
