@@ -77,3 +77,16 @@ int call(Chip8Cpu *cpu, unsigned short target) {
 
     return jump(cpu, target);
 }
+
+
+// Adds two values and returns the carry bit
+int add(unsigned char val1, unsigned char val2, unsigned char *res) {
+    *res = val1 + val2;
+    return (*res < val1);
+}
+
+// Subtracts two values and returns if the result was positive
+int subtract(unsigned char val1, unsigned char val2, unsigned char *res) {
+    *res = val1 - val2;
+    return (val1 > val2);
+}

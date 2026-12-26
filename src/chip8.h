@@ -33,4 +33,7 @@ int popStack(Chip8Cpu *cpu, unsigned short *val);
 int jump(Chip8Cpu *cpu, unsigned short target);
 int call(Chip8Cpu *cpu, unsigned short target);
 
+int add(unsigned char val1, unsigned char val2, unsigned char *res);
+int subtract(unsigned char val1, unsigned char val2, unsigned char *res);
+
 #endif

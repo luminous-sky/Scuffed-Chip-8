@@ -16,10 +16,57 @@ int notEqual(unsigned char byte1, unsigned char byte2) {
 
 
 // Returns false when an invalid instruction occurs
+bool runAlu(Chip8Cpu *cpu, unsigned char opcode) {
+    unsigned char *x = &(cpu -> v[(opcode >> 8) & 0xF]);
+    unsigned char *y = &(cpu -> v[(opcode >> 4) & 0xF]);
+
+    switch (opcode & 0xF) {
+        case 0x0:
+            *x = *y;
+            break;
+        case 0x1:
+            *x |= *y;
+            break;
+        case 0x2:
+            *x &= *y;
+            break;
+        case 0x3:
+            *x ^= *y;
+            break;
+        case 0x4:
+            // VF holds the carry bit
+            cpu -> v[0xF] = add(*x, *y, x);
+            break;
+        case 0x5:
+            // VF holds the positive bit
+            cpu -> v[0xF] = subtract(*x, *y, x);
+            break;
+        case 0x7:
+            // VF holds the positive bit
+            cpu -> v[0xF] = subtract(*y, *x, x);
+            break;
+        case 0x6:
+            // VF holds the least-significant bit
+            cpu -> v[0xF] = (*x & 1);
+            *x >>= 1;
+            break;
+        case 0xE:
+            // VF holds the most-significant bit
+            cpu -> v[0xF] = (*x >> 7);
+            *x <<= 1;
+            break;
+        default:
+            return false;
+    }
+
+    return true;
+}
+
+// Returns false when an invalid instruction occurs
 bool nextInstruction(Chip8Cpu *cpu) {
     if (cpu -> pc >= MEMORY_SIZE) return false;
 
-    unsigned short opcode = cpu -> memory[cpu -> pc];
+    unsigned short opcode = ((cpu -> memory[cpu -> pc]) << 8) | (cpu -> memory[cpu -> pc+1]);
     switch (opcode >> 12) {
         case 0x0: {
             switch (opcode) {
@@ -73,6 +120,28 @@ bool nextInstruction(Chip8Cpu *cpu) {
                 cpu -> v[(opcode >> 4) & 0xF]
             );
             break;
+        
+        // Set registers with immediate values
+        case 0x6:
+            cpu -> v[(opcode >> 8) & 0xF] = (opcode & 0xFF);
+            break;
+        case 0xA:
+            cpu -> i = (opcode & 0x0FFF);
+            break;
+
+        case 0x7:
+            cpu -> v[(opcode >> 8) & 0xF] += (opcode & 0xFF);
+            break;
+        case 0x8:
+            runAlu(cpu, opcode);
+            break;
+        
+        case 0xC: {
+            // Temporary random number
+            unsigned char random = 4;
+            cpu -> v[(opcode >> 8) & 0xF] = random & (opcode & 0xFF);
+            break;
+        }
     }
 
     return true;
