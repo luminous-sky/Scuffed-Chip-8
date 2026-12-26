@@ -18,3 +18,18 @@ if(DEBUG)
     target_compile_options(Chip8 PRIVATE -g -fsanitize=address)
     target_link_options(Chip8 PRIVATE -fsanitize=address)
 endif()
+
+
+add_executable(Disassemble-Chip8)
+target_sources(Disassemble-Chip8
+    PRIVATE
+        src/disassemble_main.c
+        src/chip8.c
+        src/disassembler/disassemble.c
+)
+
+target_compile_options(Disassemble-Chip8 PRIVATE -Wall)
+if(DEBUG)
+    target_compile_options(Disassemble-Chip8 PRIVATE -g -fsanitize=address)
+    target_link_options(Disassemble-Chip8 PRIVATE -fsanitize=address)
+endif()

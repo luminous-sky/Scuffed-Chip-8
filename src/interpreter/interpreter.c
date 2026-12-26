@@ -130,6 +130,9 @@ bool hardwareVars(Chip8Cpu *cpu, unsigned char opcode) {
 // Returns false when an invalid instruction occurs
 bool nextInstruction(Chip8Cpu *cpu) {
     if (cpu -> pc >= MEMORY_SIZE) return false;
+    
+    // Default offset to next instruction
+    int nextOffset = 2;
 
     unsigned short opcode = ((cpu -> memory[cpu -> pc]) << 8) | (cpu -> memory[cpu -> pc+1]);
     switch (opcode >> 12) {
@@ -140,6 +143,7 @@ bool nextInstruction(Chip8Cpu *cpu) {
                     break;
                 case 0x00EE:
                     if (popStack(cpu, &(cpu -> pc))) return false;
+                    nextOffset = 0;
                     break;
                 default:
                     return false;
@@ -150,12 +154,15 @@ bool nextInstruction(Chip8Cpu *cpu) {
         // Control instructions
         case 0x1:
             if (jump(cpu, opcode & 0x0FFF)) return false;
+            nextOffset = 0;
             break;
         case 0x2:
             if (call(cpu, opcode & 0x0FFF)) return false;
+            nextOffset = 0;
             break;
         case 0xB:
             if (jump(cpu, (opcode & 0x0FFF) + (cpu -> v[0]))) return false;
+            nextOffset = 0;
             break;
         
         // Immediate comparisons
@@ -219,6 +226,8 @@ bool nextInstruction(Chip8Cpu *cpu) {
             if (!hardwareVars(cpu, opcode)) return false;
             break;
     }
+
+    cpu -> pc += nextOffset;
 
     return true;
 }

@@ -12,7 +12,7 @@ void initChip8Cpu(Chip8Cpu *cpu) {
     }
 
     // Internal registers
-    cpu -> pc = 0;
+    cpu -> pc = RESERVED_SIZE;
     cpu -> sp = -1;
 
     // Registers

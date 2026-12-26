@@ -1,7 +1,10 @@
 #include <stdio.h>
+#include <unistd.h>
 
 #include "chip8.h"
+#include "interpreter/interpreter.h"
 #include "disassembler/disassemble.h"
+
 
 int main(int argc, char **argv) {
     if (argc != 2) {
@@ -27,14 +30,24 @@ int main(int argc, char **argv) {
 
     fclose(game);
 
+    int status = 0;
+    for (int i = 0; i < 10000; i++) {
+        unsigned short opcode = (cpu.memory[cpu.pc] << 8) | cpu.memory[cpu.pc+1];
+        printf("%d (%x)\t%04x\t", i, cpu.pc, opcode);
+        print_opcode(opcode);
 
-    for (int i = RESERVED_SIZE; i < RESERVED_SIZE+filesize; i += OPCODE_SIZE) {
-        printf("%04x\t%04x\t", i, (cpu.memory[i] << 8) | cpu.memory[i+1]);
-        print_opcode((cpu.memory[i] << 8) | cpu.memory[i+1]);
+        if (!nextInstruction(&cpu)) {
+            printf("Invalid instruction\n");
+            printf("Current address: %x\n", cpu.pc);
+            status = 1;
+            break;
+        }
+        
+        usleep(50000);
     }
 
 
     deinitChip8Cpu(&cpu);
 
-    return 0;
+    return status;
 }
