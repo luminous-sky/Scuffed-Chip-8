@@ -223,8 +223,6 @@ bool nextInstruction(Chip8Cpu *cpu) {
             int xPos = cpu -> v[(opcode >> 8) & 0xF];
             int yPos = cpu -> v[(opcode >> 4) & 0xF];
 
-            printf("(%d, %d) -> %d\n", xPos, yPos, cpu -> memory[cpu -> i]);
-
             int len = opcode & 0xF;
             for (int offset = 0; offset < len; offset++) {
                 int y = (yPos + offset) % HEIGHT;
@@ -248,6 +246,17 @@ bool nextInstruction(Chip8Cpu *cpu) {
         }
         case 0xE:
             // Handle keyboard input
+            switch (opcode & 0xFF) {
+                case 0x9E:
+                    // Skip if key pressed
+                    break;
+                case 0xA1:
+                    // Skip if key is not pressed
+                    cpu -> pc += 2;
+                    break;
+                default:
+                    return false;
+            }
             break;
         
         case 0xF:
