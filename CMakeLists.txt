@@ -12,6 +12,9 @@ target_sources(Chip8
         src/interpreter/interpreter.c
         src/disassembler/disassemble.c
 )
+target_link_libraries(Chip8
+    PRIVATE SDL3
+)
 
 target_compile_options(Chip8 PRIVATE -Wall)
 if(DEBUG)

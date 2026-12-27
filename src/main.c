@@ -1,5 +1,9 @@
 #include <stdio.h>
-#include <unistd.h>
+
+#include <SDL3/SDL.h>
+#include <SDL3/SDL_init.h>
+#include <SDL3/SDL_timer.h>
+#include <SDL3/SDL_events.h>
 
 #include "chip8.h"
 #include "interpreter/interpreter.h"
@@ -12,6 +16,12 @@ int main(int argc, char **argv) {
         printf("\t./Chip8\tfile.ch8\n");
         return 0;
     }
+
+    if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO)) {
+        printf("Failed to initialize SDL\n");
+        return 1;
+    }
+
 
     FILE *game = fopen(argv[1], "rb");
     if (!game) {
@@ -42,12 +52,26 @@ int main(int argc, char **argv) {
             status = 1;
             break;
         }
+
+        int exiting = 0;
         
-        usleep(50000);
+        SDL_Event event = {};
+        while (SDL_PollEvent(&event)) {
+            switch (event.type) {
+                case SDL_EVENT_QUIT:
+                    exiting = 1;
+                    break;
+            }
+        }
+
+        if (exiting) break;
+        SDL_Delay(50);
     }
 
 
     deinitChip8Cpu(&cpu);
+
+    SDL_Quit();
 
     return status;
 }
