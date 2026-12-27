@@ -2,6 +2,7 @@
 
 #include "../chip8.h"
 #include <stdbool.h>
+#include <stdlib.h>
 #include <string.h>
 
 
@@ -213,7 +214,7 @@ bool nextInstruction(Chip8Cpu *cpu) {
         
         case 0xC: {
             // Temporary random number
-            unsigned char random = 4;
+            unsigned char random = rand() % 256;
             cpu -> v[(opcode >> 8) & 0xF] = random & (opcode & 0xFF);
             break;
         }
