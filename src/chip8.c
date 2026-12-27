@@ -2,6 +2,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 
 void initChip8Cpu(Chip8Cpu *cpu) {
@@ -10,6 +11,9 @@ void initChip8Cpu(Chip8Cpu *cpu) {
     for (int i = 0; i < STACK_SIZE; i++) {
         cpu -> stack[i] = 0xFFFF;
     }
+
+    memset(cpu -> display, 0, DISPLAY_SIZE);
+    cpu -> displayUpdated = 0;
 
     // Internal registers
     cpu -> pc = RESERVED_SIZE;

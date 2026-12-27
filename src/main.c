@@ -4,6 +4,8 @@
 #include <SDL3/SDL_init.h>
 #include <SDL3/SDL_timer.h>
 #include <SDL3/SDL_events.h>
+#include <SDL3/SDL_video.h>
+#include <SDL3/SDL_surface.h>
 
 #include "chip8.h"
 #include "interpreter/interpreter.h"
@@ -19,6 +21,34 @@ int main(int argc, char **argv) {
 
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO)) {
         printf("Failed to initialize SDL\n");
+        return 1;
+    }
+
+    SDL_Window *window = SDL_CreateWindow("Chip-8 Interpreter", 640, 320, 0);
+    if (!window) {
+        printf("Failed to create SDL window\n");
+        return 1;
+    }
+
+    SDL_Surface *windowSurface = SDL_GetWindowSurface(window);
+    if (!windowSurface) {
+        printf("Failed to get SDL window surface\n");
+        SDL_DestroyWindow(window);
+        return 1;
+    }
+
+    SDL_Surface *drawSurface = SDL_CreateSurface(WIDTH, HEIGHT, SDL_PIXELFORMAT_RGBA32);
+    if (!drawSurface) {
+        printf("Failed to create SDL draw surface\n");
+        SDL_DestroyWindow(window);
+        return 1;
+    }
+
+    unsigned int *drawPixels = drawSurface -> pixels;
+    if (!drawPixels) {
+        printf("Failed to get surface pixels\n");
+        SDL_DestroyWindow(window);
+        SDL_DestroySurface(drawSurface);
         return 1;
     }
 
@@ -41,10 +71,12 @@ int main(int argc, char **argv) {
     fclose(game);
 
     int status = 0;
-    for (int i = 0; i < 10000; i++) {
+    unsigned int ct = 0;
+    while (true) {
         unsigned short opcode = (cpu.memory[cpu.pc] << 8) | cpu.memory[cpu.pc+1];
-        printf("%d (%x)\t%04x\t", i, cpu.pc, opcode);
+        printf("%d (%x)\t%04x\t", ct, cpu.pc, opcode);
         print_opcode(opcode);
+        ct++;
 
         if (!nextInstruction(&cpu)) {
             printf("Invalid instruction\n");
@@ -53,6 +85,23 @@ int main(int argc, char **argv) {
             break;
         }
 
+        if (cpu.displayUpdated) {
+            cpu.displayUpdated = 0;
+
+            for (int r = 0; r < HEIGHT; r++) {
+                unsigned int *row = drawPixels + r*((drawSurface -> pitch) / sizeof(unsigned int));
+
+                for (int c = 0; c < WIDTH; c++) {
+                    if (cpu.display[r*WIDTH + c]) printf("(%d, %d)\n", r, c);
+                    *(row+c) = 0xFF000000 | (cpu.display[r*WIDTH + c]);
+                }
+            }
+
+            SDL_BlitSurfaceScaled(drawSurface, NULL, windowSurface, NULL, SDL_SCALEMODE_NEAREST);
+            SDL_UpdateWindowSurface(window);
+            printf("Updated display\n");
+        }
+        
         int exiting = 0;
         
         SDL_Event event = {};
@@ -71,6 +120,8 @@ int main(int argc, char **argv) {
 
     deinitChip8Cpu(&cpu);
 
+    SDL_DestroySurface(drawSurface);
+    SDL_DestroyWindow(window);
     SDL_Quit();
 
     return status;

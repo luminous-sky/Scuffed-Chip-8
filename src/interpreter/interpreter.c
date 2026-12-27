@@ -2,6 +2,7 @@
 
 #include "../chip8.h"
 #include <stdbool.h>
+#include <string.h>
 
 
 // Returns how many bytes to increment the program counter
@@ -140,6 +141,8 @@ bool nextInstruction(Chip8Cpu *cpu) {
             switch (opcode) {
                 case 0x00E0:
                     // Clear display
+                    memset(cpu -> display, 0, DISPLAY_SIZE);
+                    cpu -> displayUpdated = 1;
                     break;
                 case 0x00EE:
                     if (popStack(cpu, &(cpu -> pc))) return false;
@@ -215,9 +218,34 @@ bool nextInstruction(Chip8Cpu *cpu) {
             break;
         }
         
-        case 0xD:
+        case 0xD: {
             // Draw to display
+            int xPos = cpu -> v[(opcode >> 8) & 0xF];
+            int yPos = cpu -> v[(opcode >> 4) & 0xF];
+
+            printf("(%d, %d) -> %d\n", xPos, yPos, cpu -> memory[cpu -> i]);
+
+            int len = opcode & 0xF;
+            for (int offset = 0; offset < len; offset++) {
+                int y = (yPos + offset) % HEIGHT;
+                
+                unsigned char *row = cpu -> display + (y*WIDTH);
+                unsigned char data = cpu -> memory[cpu -> i + offset];
+                for (int bit = 0; bit < 8; bit++) {
+                    unsigned char *pixelPos = row + ((xPos + bit) % WIDTH);
+                    unsigned char pixel = (data >> (7 - bit)) & 0x1;
+                    
+                    // VF is set when data is overwritten
+                    if (pixel && *pixelPos) cpu -> v[0xF] = 1;
+
+                    // Set display pixel if the bit is set
+                    *pixelPos ^= 0xFF * pixel;
+                }
+            }
+
+            cpu -> displayUpdated = 1;
             break;
+        }
         case 0xE:
             // Handle keyboard input
             break;

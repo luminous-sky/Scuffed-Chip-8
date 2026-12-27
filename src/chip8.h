@@ -7,10 +7,17 @@
 #define MEMORY_SIZE 4096
 #define RESERVED_SIZE 512
 
+// The original display size was 64x32 pixels
+#define WIDTH 64
+#define HEIGHT 32
+#define DISPLAY_SIZE WIDTH*HEIGHT
+
 typedef struct Chip8Cpu {
     // Memory
     unsigned char *memory;
     unsigned short stack[STACK_SIZE];
+    unsigned char display[DISPLAY_SIZE];
+    unsigned char displayUpdated;
 
     // Internal registers
     unsigned short pc;
