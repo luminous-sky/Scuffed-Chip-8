@@ -8,6 +8,7 @@
 #include <SDL3/SDL_surface.h>
 
 #include "chip8.h"
+#include "input.h"
 #include "interpreter/interpreter.h"
 #include "disassembler/disassemble.h"
 
@@ -103,6 +104,24 @@ int main(int argc, char **argv) {
             SDL_BlitSurfaceScaled(drawSurface, NULL, windowSurface, NULL, SDL_SCALEMODE_NEAREST);
             SDL_UpdateWindowSurface(window);
             printf("Updated display\n");
+        }
+
+        SDL_Event stallEvent = {};
+        while (cpu.waitingForInput) {
+            do {
+                SDL_WaitEvent(&stallEvent);
+            } while (stallEvent.type != SDL_EVENT_KEY_DOWN);
+
+            bool foundInput = false;
+            for (int i = 0; i < NUM_INPUTS; i++) {
+                if (stallEvent.key.scancode != INPUT_MAP[i]) continue;
+                cpu.input = i;
+                cpu.waitingForInput = 0;
+                foundInput = true;
+                break;
+            }
+
+            if (foundInput) break;
         }
         
         int exiting = 0;

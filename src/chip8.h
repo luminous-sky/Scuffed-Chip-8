@@ -22,6 +22,9 @@ typedef struct Chip8Cpu {
     unsigned char displayUpdated;
 
     unsigned short spriteOffsets[NUM_SPRITES];
+    
+    unsigned char input;
+    unsigned char waitingForInput;
 
     // Internal registers
     unsigned short pc;

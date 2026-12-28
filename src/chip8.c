@@ -16,6 +16,9 @@ void initChip8Cpu(Chip8Cpu *cpu) {
         cpu -> spriteOffsets[i] = offset;
     }
 
+    cpu -> input = 0;
+    cpu -> waitingForInput = 0;
+
     for (int i = 0; i < STACK_SIZE; i++) {
         cpu -> stack[i] = 0xFFFF;
     }
