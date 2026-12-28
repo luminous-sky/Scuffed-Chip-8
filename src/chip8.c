@@ -1,5 +1,7 @@
 #include "chip8.h"
 
+#include "sprites.h"
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -8,6 +10,12 @@
 void initChip8Cpu(Chip8Cpu *cpu) {
     // Memory
     cpu -> memory = calloc(1, MEMORY_SIZE);
+    for (int i = 0; i < NUM_SPRITES; i++) {
+        unsigned short offset = i*SPRITE_HEIGHT;
+        memcpy(cpu -> memory + offset, sprites[i], SPRITE_HEIGHT);
+        cpu -> spriteOffsets[i] = offset;
+    }
+
     for (int i = 0; i < STACK_SIZE; i++) {
         cpu -> stack[i] = 0xFFFF;
     }
@@ -76,7 +84,7 @@ int jump(Chip8Cpu *cpu, unsigned short target) {
 }
 
 int call(Chip8Cpu *cpu, unsigned short target) {
-    int res = pushStack(cpu, cpu -> pc);
+    int res = pushStack(cpu, cpu -> pc + 2);
     if (res) return res;
 
     return jump(cpu, target);

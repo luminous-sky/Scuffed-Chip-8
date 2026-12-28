@@ -1,6 +1,8 @@
 #ifndef CHIP8_H
 #define CHIP8_H
 
+#include "sprites.h"
+
 #include <stdio.h>
 
 #define STACK_SIZE 16
@@ -18,6 +20,8 @@ typedef struct Chip8Cpu {
     unsigned short stack[STACK_SIZE];
     unsigned char display[DISPLAY_SIZE];
     unsigned char displayUpdated;
+
+    unsigned short spriteOffsets[NUM_SPRITES];
 
     // Internal registers
     unsigned short pc;

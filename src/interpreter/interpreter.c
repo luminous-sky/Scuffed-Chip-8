@@ -4,6 +4,7 @@
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 
 
 // Returns how many bytes to increment the program counter
@@ -100,6 +101,11 @@ bool hardwareVars(Chip8Cpu *cpu, unsigned short opcode) {
             break;
         case 0x29:
             // Handle sprite
+            if (*x > 0xF) {
+                return false;
+            } else {
+                cpu -> i = cpu -> spriteOffsets[*x];
+            }
             break;
         case 0x33: {
             // Memory overflow

@@ -9,6 +9,7 @@ target_sources(Chip8
     PRIVATE
         src/main.c
         src/chip8.c
+        src/sprites.c
         src/interpreter/interpreter.c
         src/disassembler/disassemble.c
 )
@@ -28,6 +29,7 @@ target_sources(Disassemble-Chip8
     PRIVATE
         src/disassemble_main.c
         src/chip8.c
+        src/sprites.c
         src/disassembler/disassemble.c
 )
 
