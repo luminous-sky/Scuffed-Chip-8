@@ -84,7 +84,10 @@ int main(int argc, char **argv) {
 
         if (elapsed >= 1000) {
             if (cpu.delayTimer) cpu.delayTimer--;
-            if (cpu.soundTimer) cpu.soundTimer--;
+            if (cpu.soundTimer) {
+                // Play buzzer sound
+                cpu.soundTimer--;
+            }
         }
 
         unsigned short opcode = (cpu.memory[cpu.pc] << 8) | cpu.memory[cpu.pc+1];
