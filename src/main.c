@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdlib.h>
 
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_init.h>
@@ -6,6 +7,9 @@
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_video.h>
 #include <SDL3/SDL_surface.h>
+#include <SDL3/SDL_dialog.h>
+
+#include "file_input.h"
 
 #include "chip8.h"
 #include "input.h"
@@ -14,9 +18,9 @@
 
 
 int main(int argc, char **argv) {
-    if (argc != 2) {
+    if (argc < 1 || argc > 2) {
         printf("Usage:\n");
-        printf("\t./Chip8\tfile.ch8\n");
+        printf("\t./Chip8\t[file.ch8]\n");
         return 0;
     }
 
@@ -53,10 +57,44 @@ int main(int argc, char **argv) {
         return 1;
     }
 
+    bool pathOnHeap = false;
+    const char *path = NULL;
+    if (argc >= 2) {
+        path = argv[1];
+    } else {
+        pathOnHeap = true;
+        SDL_ShowOpenFileDialog(&openFile, &path, window, filters, 2, "./", false);
+        
+        int exiting = 0;
 
-    FILE *game = fopen(argv[1], "rb");
+        while (!path) {
+            SDL_Event event = {};
+            while (SDL_PollEvent(&event)) {
+                switch (event.type) {
+                    case SDL_EVENT_QUIT:
+                        exiting = 1;
+                        break;
+                }
+            }
+
+            if (exiting) break;
+        }
+        
+        if (exiting || !path || path[0] == '\0') {
+            if (path) free((char *) path);
+
+            SDL_DestroySurface(drawSurface);
+            SDL_DestroyWindow(window);
+            SDL_Quit();
+
+            return 0;
+        }
+    }
+
+    FILE *game = fopen(path, "rb");
     if (!game) {
-        printf("Failed to open %s\n", argv[1]);
+        printf("Failed to open %s\n", path);
+        if (pathOnHeap) free((char *) path);
         return 1;
     }
 
@@ -65,18 +103,20 @@ int main(int argc, char **argv) {
     
     int filesize = loadChip8File(&cpu, game);
     if (filesize <= 0) {
-        printf("Failed to load %s\n", argv[1]);
+        printf("Failed to load %s\n", path);
+        if (pathOnHeap) free((char *) path);
         return 1;
     }
 
     fclose(game);
+    if (pathOnHeap) free((char *) path);
 
     int status = 0;
     unsigned int ct = 0;
 
-    unsigned long prevTime = SDL_GetTicks();
-    unsigned long curTime = SDL_GetTicks();
-    unsigned long elapsed = 0;
+    unsigned long long prevTime = SDL_GetTicks();
+    unsigned long long curTime = SDL_GetTicks();
+    unsigned long long elapsed = 0;
     while (true) {
         prevTime = curTime;
         curTime = SDL_GetTicks();
