@@ -236,23 +236,28 @@ bool nextInstruction(Chip8Cpu *cpu) {
             int xPos = cpu -> v[(opcode >> 8) & 0xF];
             int yPos = cpu -> v[(opcode >> 4) & 0xF];
 
+            int overwrite = 0;
             int len = opcode & 0xF;
             for (int offset = 0; offset < len; offset++) {
                 int y = (yPos + offset) % HEIGHT;
                 
                 unsigned char *row = cpu -> display + (y*WIDTH);
                 unsigned char data = cpu -> memory[cpu -> i + offset];
+
                 for (int bit = 0; bit < 8; bit++) {
                     unsigned char *pixelPos = row + ((xPos + bit) % WIDTH);
                     unsigned char pixel = (data >> (7 - bit)) & 0x1;
                     
                     // VF is set when data is overwritten
-                    if (pixel && *pixelPos) cpu -> v[0xF] = 1;
-
+                    if (pixel && *pixelPos) {
+                        overwrite = 1;
+                    }
+                    
                     // Set display pixel if the bit is set
                     *pixelPos ^= 0xFF * pixel;
                 }
             }
+            cpu -> v[0xF] = overwrite;
 
             cpu -> displayUpdated = 1;
             break;
