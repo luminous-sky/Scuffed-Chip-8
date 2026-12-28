@@ -119,16 +119,11 @@ int main(int argc, char **argv) {
                 break;
             }
 
-            bool foundInput = false;
-            for (int i = 0; i < NUM_INPUTS; i++) {
-                if (stallEvent.key.scancode != INPUT_MAP[i]) continue;
-                cpu.input = i;
-                cpu.waitingForInput = 0;
-                foundInput = true;
+            unsigned short mask = getInputMask(stallEvent.key.scancode);
+            if (mask) {
+                cpu.input |= mask;
                 break;
             }
-
-            if (foundInput) break;
         }
         
         SDL_Event event = {};
@@ -137,6 +132,14 @@ int main(int argc, char **argv) {
                 case SDL_EVENT_QUIT:
                     exiting = 1;
                     break;
+                case SDL_EVENT_KEY_DOWN: {
+                    cpu.input |= getInputMask(event.key.scancode);
+                    break;
+                }
+                case SDL_EVENT_KEY_UP: {
+                    cpu.input ^= getInputMask(event.key.scancode);
+                    break;
+                }
             }
         }
 

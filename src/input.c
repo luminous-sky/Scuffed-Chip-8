@@ -21,3 +21,16 @@ const int INPUT_MAP[NUM_INPUTS] = {
     SDL_SCANCODE_F,
     SDL_SCANCODE_V,
 };
+
+// Converts a scancode into its proper input mask
+unsigned short getInputMask(SDL_Scancode scancode) {
+    unsigned short res = 0;
+    
+    for (int i = 0; i < NUM_INPUTS; i++) {
+        if (scancode != INPUT_MAP[i]) continue;
+        res = (1 << i);
+        break;
+    }
+
+    return res;
+}

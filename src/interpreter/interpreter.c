@@ -89,7 +89,23 @@ bool hardwareVars(Chip8Cpu *cpu, unsigned short opcode) {
             break;
         case 0x0A:
             // Handle key input
-            cpu -> waitingForInput = 1;
+            if (cpu -> waitingForInput == 0) {
+                // Workaround to keep the instruction the same
+                cpu -> pc -= 2;
+                cpu -> waitingForInput = 1;
+            } else {
+                // Store the lowest-value key
+                unsigned short temp = cpu -> input;
+                for (int i = 0; i < 16; i++) {
+                    if (temp & 0x1) {
+                        cpu -> waitingForInput = 0;
+                        *x = i;
+                        break;
+                    }
+
+                    temp >>= 1;
+                }
+            }
             break;
         case 0x15:
             cpu -> delayTimer = *x;
