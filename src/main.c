@@ -92,7 +92,6 @@ int main(int argc, char **argv) {
                 unsigned int *row = drawPixels + r*((drawSurface -> pitch) / sizeof(unsigned int));
 
                 for (int c = 0; c < WIDTH; c++) {
-                    if (cpu.display[r*WIDTH + c]) printf("(%d, %d)\n", r, c);
                     *(row+c) = 0xFF000000 | (cpu.display[r*WIDTH + c]);
                 }
             }
@@ -114,7 +113,7 @@ int main(int argc, char **argv) {
         }
 
         if (exiting) break;
-        SDL_Delay(50);
+        SDL_Delay(16);
     }
 
 

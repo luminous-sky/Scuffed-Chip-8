@@ -18,7 +18,7 @@ int notEqual(unsigned char byte1, unsigned char byte2) {
 
 
 // Returns false when an invalid instruction occurs
-bool runAlu(Chip8Cpu *cpu, unsigned char opcode) {
+bool runAlu(Chip8Cpu *cpu, unsigned short opcode) {
     unsigned char *x = &(cpu -> v[(opcode >> 8) & 0xF]);
     unsigned char *y = &(cpu -> v[(opcode >> 4) & 0xF]);
 
@@ -37,15 +37,27 @@ bool runAlu(Chip8Cpu *cpu, unsigned char opcode) {
             break;
         case 0x4:
             // VF holds the carry bit
-            cpu -> v[0xF] = add(*x, *y, x);
+            if (((opcode >> 8) & 0xF) == 0xF) {
+                add(*x, *y, x);
+            } else {
+                cpu -> v[0xF] = add(*x, *y, x);
+            }
             break;
         case 0x5:
             // VF holds the positive bit
-            cpu -> v[0xF] = subtract(*x, *y, x);
+            if (((opcode >> 8) & 0xF) == 0xF) {
+                subtract(*x, *y, x);
+            } else {
+                cpu -> v[0xF] = subtract(*x, *y, x);
+            }
             break;
         case 0x7:
             // VF holds the positive bit
-            cpu -> v[0xF] = subtract(*y, *x, x);
+            if (((opcode >> 8) & 0xF) == 0xF) {
+                subtract(*y, *x, x);
+            } else {
+                cpu -> v[0xF] = subtract(*y, *x, x);
+            }
             break;
         case 0x6:
             // VF holds the least-significant bit
@@ -66,7 +78,7 @@ bool runAlu(Chip8Cpu *cpu, unsigned char opcode) {
 
 
 // Returns false when an invalid instruction occurs
-bool hardwareVars(Chip8Cpu *cpu, unsigned char opcode) {
+bool hardwareVars(Chip8Cpu *cpu, unsigned short opcode) {
     unsigned char index = (opcode >> 8) & 0xF;
     unsigned char *x = &(cpu -> v[index]);
 
