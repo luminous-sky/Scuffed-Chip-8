@@ -106,11 +106,18 @@ int main(int argc, char **argv) {
             printf("Updated display\n");
         }
 
+        int exiting = 0;
+
         SDL_Event stallEvent = {};
         while (cpu.waitingForInput) {
             do {
                 SDL_WaitEvent(&stallEvent);
-            } while (stallEvent.type != SDL_EVENT_KEY_DOWN);
+            } while (stallEvent.type != SDL_EVENT_KEY_DOWN && stallEvent.type != SDL_EVENT_QUIT);
+
+            if (stallEvent.type == SDL_EVENT_QUIT) {
+                exiting = 1;
+                break;
+            }
 
             bool foundInput = false;
             for (int i = 0; i < NUM_INPUTS; i++) {
@@ -123,8 +130,6 @@ int main(int argc, char **argv) {
 
             if (foundInput) break;
         }
-        
-        int exiting = 0;
         
         SDL_Event event = {};
         while (SDL_PollEvent(&event)) {
