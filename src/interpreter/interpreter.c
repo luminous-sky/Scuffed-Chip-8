@@ -285,21 +285,24 @@ bool nextInstruction(Chip8Cpu *cpu) {
             cpu -> displayUpdated = 1;
             break;
         }
-        case 0xE:
+        case 0xE: {
+            unsigned char x = cpu -> v[(opcode >> 8) & 0xF];
+
             // Handle keyboard input
             switch (opcode & 0xFF) {
                 case 0x9E:
                     // Skip if key pressed
+                    cpu -> pc += 2 * ((cpu -> input >> x) & 0x1);
                     break;
                 case 0xA1:
                     // Skip if key is not pressed
-                    cpu -> pc += 2;
+                    cpu -> pc += 2 * (~(cpu -> input >> x) & 0x1);
                     break;
                 default:
                     return false;
             }
             break;
-        
+        }
         case 0xF:
             if (!hardwareVars(cpu, opcode)) return false;
             break;
