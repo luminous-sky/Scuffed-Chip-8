@@ -8,6 +8,7 @@ add_executable(Chip8)
 target_sources(Chip8
     PRIVATE
         src/main.c
+        src/config.c
         src/file_input.c
         src/chip8.c
         src/input.c

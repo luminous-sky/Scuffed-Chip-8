@@ -5,7 +5,7 @@
 
 #define NUM_INPUTS 16
 
-extern const int INPUT_MAP[NUM_INPUTS];
+extern int inputMap[NUM_INPUTS];
 
 unsigned short getInputMask(SDL_Scancode scancode);
 

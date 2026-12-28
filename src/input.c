@@ -3,7 +3,7 @@
 #include <SDL3/SDL_scancode.h>
 
 // The original Chip-8 had a weird keypad, so some interpreters online use this adapted mapping
-const int INPUT_MAP[NUM_INPUTS] = {
+int inputMap[NUM_INPUTS] = {
     SDL_SCANCODE_X,
     SDL_SCANCODE_1,
     SDL_SCANCODE_2,
@@ -27,7 +27,7 @@ unsigned short getInputMask(SDL_Scancode scancode) {
     unsigned short res = 0;
     
     for (int i = 0; i < NUM_INPUTS; i++) {
-        if (scancode != INPUT_MAP[i]) continue;
+        if (scancode != inputMap[i]) continue;
         res = (1 << i);
         break;
     }

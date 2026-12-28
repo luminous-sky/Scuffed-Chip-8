@@ -8,8 +8,10 @@
 #include <SDL3/SDL_video.h>
 #include <SDL3/SDL_surface.h>
 #include <SDL3/SDL_dialog.h>
+#include <SDL3/SDL_filesystem.h>
 
 #include "file_input.h"
+#include "config.h"
 
 #include "chip8.h"
 #include "input.h"
@@ -27,6 +29,14 @@ int main(int argc, char **argv) {
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO)) {
         printf("Failed to initialize SDL\n");
         return 1;
+    }
+
+    // Override configurations as needed
+    if (SDL_GetPathInfo("bindings.conf", NULL)) {
+        loadConfig("bindings.conf");
+    } else {
+        // Temporarily write a configuration file
+        writeConfig("bindings.conf");
     }
 
     SDL_Window *window = SDL_CreateWindow("Chip-8 Interpreter", 640, 320, 0);
