@@ -73,7 +73,20 @@ int main(int argc, char **argv) {
 
     int status = 0;
     unsigned int ct = 0;
+
+    unsigned long prevTime = SDL_GetTicks();
+    unsigned long curTime = SDL_GetTicks();
+    unsigned long elapsed = 0;
     while (true) {
+        prevTime = curTime;
+        curTime = SDL_GetTicks();
+        elapsed += (curTime - prevTime);
+
+        if (elapsed >= 1000) {
+            if (cpu.delayTimer) cpu.delayTimer--;
+            if (cpu.soundTimer) cpu.soundTimer--;
+        }
+
         unsigned short opcode = (cpu.memory[cpu.pc] << 8) | cpu.memory[cpu.pc+1];
         printf("%d (%x)\t%04x\t", ct, cpu.pc, opcode);
         print_opcode(opcode);
