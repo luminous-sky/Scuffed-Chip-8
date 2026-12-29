@@ -2,6 +2,7 @@ cmake_minimum_required(VERSION 3.23)
 project(ScuffedChip8 LANGUAGES C)
 
 option(DEBUG "Enables debug flags" FALSE)
+option(RELEASE "Enables optimization flags" TRUE)
 
 
 add_executable(Chip8)
@@ -16,6 +17,14 @@ target_sources(Chip8
         src/interpreter/interpreter.c
         src/disassembler/disassemble.c
 )
+target_include_directories(Chip8
+    PRIVATE
+        thirdparty/include
+)
+target_link_directories(Chip8
+    PRIVATE
+        thirdparty/lib
+)
 target_link_libraries(Chip8
     PRIVATE SDL3
 )
@@ -24,6 +33,8 @@ target_compile_options(Chip8 PRIVATE -Wall)
 if(DEBUG)
     target_compile_options(Chip8 PRIVATE -g -fsanitize=address)
     target_link_options(Chip8 PRIVATE -fsanitize=address)
+elseif(RELEASE)
+    target_compile_options(Chip8 PRIVATE -O3)
 endif()
 
 
@@ -35,9 +46,24 @@ target_sources(Disassemble-Chip8
         src/sprites.c
         src/disassembler/disassemble.c
 )
+target_include_directories(Disassemble-Chip8
+    PRIVATE
+        thirdparty/include
+)
+target_link_directories(Disassemble-Chip8
+    PRIVATE
+        thirdparty/lib
+)
 
 target_compile_options(Disassemble-Chip8 PRIVATE -Wall)
 if(DEBUG)
     target_compile_options(Disassemble-Chip8 PRIVATE -g -fsanitize=address)
     target_link_options(Disassemble-Chip8 PRIVATE -fsanitize=address)
+elseif(RELEASE)
+    target_compile_options(Chip8 PRIVATE -O3)
 endif()
+
+
+set_target_properties(Chip8 PROPERTIES INSTALL_RPATH "$ORIGIN")
+set_target_properties(Disassemble-Chip8 PROPERTIES INSTALL_RPATH "$ORIGIN")
+install(TARGETS Chip8 Disassemble-Chip8 DESTINATION bin)
