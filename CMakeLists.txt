@@ -64,6 +64,40 @@ elseif(RELEASE)
 endif()
 
 
+add_executable(Configure-Chip8)
+target_sources(Configure-Chip8
+    PRIVATE
+        src/config_editor/main.c
+        src/config.c
+        src/input.c
+)
+target_include_directories(Configure-Chip8
+    PRIVATE
+        thirdparty/include
+)
+target_link_directories(Configure-Chip8
+    PRIVATE
+        thirdparty/lib
+)
+target_link_libraries(Configure-Chip8
+    PRIVATE SDL3 raylib m
+)
+if(WIN32)
+    target_link_libraries(Configure-Chip8
+        PRIVATE winmm gdi32
+    )
+endif()
+
+target_compile_options(Configure-Chip8 PRIVATE -Wall)
+if(DEBUG)
+    target_compile_options(Configure-Chip8 PRIVATE -g -fsanitize=address)
+    target_link_options(Configure-Chip8 PRIVATE -fsanitize=address)
+elseif(RELEASE)
+    target_compile_options(Configure-Chip8 PRIVATE -O3)
+endif()
+
+
 set_target_properties(Chip8 PROPERTIES INSTALL_RPATH "$ORIGIN")
 set_target_properties(Disassemble-Chip8 PROPERTIES INSTALL_RPATH "$ORIGIN")
-install(TARGETS Chip8 Disassemble-Chip8 DESTINATION bin)
+set_target_properties(Configure-Chip8 PROPERTIES INSTALL_RPATH "$ORIGIN")
+install(TARGETS Chip8 Disassemble-Chip8 Configure-Chip8 DESTINATION bin)
