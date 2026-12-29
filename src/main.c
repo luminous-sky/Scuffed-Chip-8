@@ -141,8 +141,8 @@ int main(int argc, char **argv) {
         }
 
         unsigned short opcode = (cpu.memory[cpu.pc] << 8) | cpu.memory[cpu.pc+1];
-        printf("%d (%x)\t%04x\t", ct, cpu.pc, opcode);
-        print_opcode(opcode);
+        // printf("%d (%x)\t%04x\t", ct, cpu.pc, opcode);
+        // print_opcode(opcode);
         ct++;
 
         if (!nextInstruction(&cpu)) {
@@ -169,7 +169,7 @@ int main(int argc, char **argv) {
 
             SDL_BlitSurfaceScaled(drawSurface, NULL, windowSurface, NULL, SDL_SCALEMODE_NEAREST);
             SDL_UpdateWindowSurface(window);
-            printf("Updated display\n");
+            // printf("Updated display\n");
         }
 
         int exiting = 0;
