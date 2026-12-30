@@ -141,7 +141,8 @@ bool hardwareVars(Chip8Cpu *cpu, unsigned short opcode) {
             if (cpu -> i >= MEMORY_SIZE - index) return false;
 
             for (int offset = 0; offset <= index; offset++) {
-                cpu -> memory[cpu -> i+offset] = cpu -> v[offset];
+                cpu -> memory[cpu -> i] = cpu -> v[offset];
+                cpu -> i++;
             }
 
             break;
@@ -151,7 +152,8 @@ bool hardwareVars(Chip8Cpu *cpu, unsigned short opcode) {
             if (cpu -> i >= MEMORY_SIZE - index) return false;
 
             for (int offset = 0; offset <= index; offset++) {
-                cpu -> v[offset] = cpu -> memory[cpu -> i+offset];
+                cpu -> v[offset] = cpu -> memory[cpu -> i];
+                cpu -> i++;
             }
 
             break;
