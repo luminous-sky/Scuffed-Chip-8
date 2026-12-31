@@ -18,6 +18,8 @@
 #include "interpreter/interpreter.h"
 #include "disassembler/disassemble.h"
 
+#define DISPLAY_SCALE 10
+
 
 int main(int argc, char **argv) {
     if (argc < 1 || argc > 2) {
@@ -39,7 +41,7 @@ int main(int argc, char **argv) {
         writeConfig("bindings.conf");
     }
 
-    SDL_Window *window = SDL_CreateWindow("Chip-8 Interpreter", 640, 320, 0);
+    SDL_Window *window = SDL_CreateWindow("Chip-8 Interpreter", WIDTH*DISPLAY_SCALE, HEIGHT*DISPLAY_SCALE, 0);
     if (!window) {
         printf("Failed to create SDL window\n");
         return 1;
@@ -52,7 +54,7 @@ int main(int argc, char **argv) {
         return 1;
     }
 
-    SDL_Surface *drawSurface = SDL_CreateSurface(WIDTH, HEIGHT, SDL_PIXELFORMAT_RGBA32);
+    SDL_Surface *drawSurface = SDL_CreateSurface(WIDTH*DISPLAY_SCALE, HEIGHT*DISPLAY_SCALE, SDL_PIXELFORMAT_RGBA32);
     if (!drawSurface) {
         printf("Failed to create SDL draw surface\n");
         SDL_DestroyWindow(window);
@@ -156,18 +158,25 @@ int main(int argc, char **argv) {
             cpu.displayUpdated = 0;
 
             for (int r = 0; r < HEIGHT; r++) {
-                unsigned int *row = drawPixels + r*((drawSurface -> pitch) / sizeof(unsigned int));
+                for (int rOffset = 0; rOffset < DISPLAY_SCALE; rOffset++) {
+                    unsigned int *row = drawPixels + (r*DISPLAY_SCALE + rOffset)*((drawSurface -> pitch) / sizeof(unsigned int));
 
-                for (int c = 0; c < WIDTH; c++) {
-                    if (cpu.display[r*WIDTH + c]) {
-                        *(row+c) = 0xFFFFFFFF;
-                    } else {
-                        *(row+c) = 0xFF000000;
+                    for (int c = 0; c < WIDTH; c ++) {
+                        unsigned int fillColor = 0;
+                        if (cpu.display[r*WIDTH + c]) {
+                            fillColor = 0xFFFFFFFF;
+                        } else {
+                            fillColor = 0xFF000000;
+                        }
+
+                        for (int cOffset = 0; cOffset < DISPLAY_SCALE; cOffset++) {
+                            row[c*DISPLAY_SCALE + cOffset] = fillColor;
+                        }
                     }
                 }
             }
 
-            SDL_BlitSurfaceScaled(drawSurface, NULL, windowSurface, NULL, SDL_SCALEMODE_NEAREST);
+            SDL_BlitSurface(drawSurface, NULL, windowSurface, NULL);
             SDL_UpdateWindowSurface(window);
             // printf("Updated display\n");
         }
