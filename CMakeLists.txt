@@ -38,6 +38,39 @@ elseif(RELEASE)
 endif()
 
 
+add_executable(Callback-Chip8)
+target_sources(Callback-Chip8
+    PRIVATE
+        src/callback_main.c
+        src/config.c
+        src/file_input.c
+        src/chip8.c
+        src/input.c
+        src/sprites.c
+        src/interpreter/interpreter.c
+        src/disassembler/disassemble.c
+)
+target_include_directories(Callback-Chip8
+    PRIVATE
+        thirdparty/include
+)
+target_link_directories(Callback-Chip8
+    PRIVATE
+        thirdparty/lib
+)
+target_link_libraries(Callback-Chip8
+    PRIVATE SDL3
+)
+
+target_compile_options(Callback-Chip8 PRIVATE -Wall)
+if(DEBUG)
+    target_compile_options(Callback-Chip8 PRIVATE -g -fsanitize=address)
+    target_link_options(Callback-Chip8 PRIVATE -fsanitize=address)
+elseif(RELEASE)
+    target_compile_options(Callback-Chip8 PRIVATE -O3)
+endif()
+
+
 add_executable(Disassemble-Chip8)
 target_sources(Disassemble-Chip8
     PRIVATE
