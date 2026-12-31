@@ -157,22 +157,25 @@ int main(int argc, char **argv) {
         if (cpu.displayUpdated) {
             cpu.displayUpdated = 0;
 
+            unsigned int pixelPitch = (drawSurface -> pitch) / sizeof(unsigned int);
             for (int r = 0; r < HEIGHT; r++) {
-                for (int rOffset = 0; rOffset < DISPLAY_SCALE; rOffset++) {
-                    unsigned int *row = drawPixels + (r*DISPLAY_SCALE + rOffset)*((drawSurface -> pitch) / sizeof(unsigned int));
-
-                    for (int c = 0; c < WIDTH; c ++) {
-                        unsigned int fillColor = 0;
-                        if (cpu.display[r*WIDTH + c]) {
-                            fillColor = 0xFFFFFFFF;
-                        } else {
-                            fillColor = 0xFF000000;
-                        }
-
-                        for (int cOffset = 0; cOffset < DISPLAY_SCALE; cOffset++) {
-                            row[c*DISPLAY_SCALE + cOffset] = fillColor;
-                        }
+                unsigned int *row = drawPixels + (r*DISPLAY_SCALE) * pixelPitch;
+                
+                for (int c = 0; c < WIDTH; c++) {
+                    unsigned int fillColor = 0;
+                    if (cpu.display[r*WIDTH + c]) {
+                        fillColor = 0xFFFFFFFF;
+                    } else {
+                        fillColor = 0xFF000000;
                     }
+                    
+                    for (int cOffset = 0; cOffset < DISPLAY_SCALE; cOffset++) {
+                        row[c*DISPLAY_SCALE + cOffset] = fillColor;
+                    }
+                }
+
+                for (int rOffset = 1; rOffset < DISPLAY_SCALE; rOffset++) {
+                    memcpy(row + rOffset*pixelPitch, row, WIDTH*DISPLAY_SCALE * sizeof(unsigned int));
                 }
             }
 
