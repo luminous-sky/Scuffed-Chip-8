@@ -31,6 +31,9 @@ typedef struct Data {
 
     int cpuInit;
     Chip8Cpu cpu;
+
+    unsigned long long prevTime;
+    unsigned long long elapsed;
 } Data;
 
 
@@ -132,16 +135,92 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char **argv) {
         return SDL_APP_FAILURE;
     }
 
+
+    data -> prevTime = SDL_GetTicksNS();
+    data -> elapsed = 0;
+
     return SDL_APP_CONTINUE;
 }
 
 
 SDL_AppResult SDL_AppIterate(void *appstate) {
     Data *data = (Data *) appstate;
+    Chip8Cpu *cpu = &(data -> cpu);
 
-    SDL_FillSurfaceRect(data -> drawSurface, NULL, 0xFF0000FF);
-    SDL_BlitSurface(data -> drawSurface, NULL, data -> windowSurface, NULL);
-    SDL_UpdateWindowSurface(data -> window);
+    unsigned int *drawPixels = data -> drawSurface -> pixels;
+    if (!drawPixels) {
+        printf("Failed to get surface pixels\n");
+        return SDL_APP_FAILURE;
+    }
+
+    unsigned long long curTime = SDL_GetTicksNS();
+    data -> elapsed += (curTime - data -> prevTime);
+    data -> prevTime = curTime;
+
+    if (data -> elapsed >= (1e9 / 60)) {
+        data -> elapsed -= (1e9 / 60);
+
+        if (cpu -> delayTimer) cpu -> delayTimer--;
+        if (cpu -> soundTimer) {
+            // Play buzzer sound
+            cpu -> soundTimer--;
+        }
+    }
+
+
+    if (!nextInstruction(cpu)) {
+        printf("Invalid instruction\n");
+        printf("Current address: %x\n", cpu -> pc);
+        return SDL_APP_FAILURE;
+    }
+
+    if (cpu -> displayUpdated) {
+        cpu -> displayUpdated = 0;
+
+        unsigned int pixelPitch = (data -> drawSurface -> pitch) / sizeof(unsigned int);
+        for (int r = 0; r < HEIGHT; r++) {
+            unsigned int *row = drawPixels + (r*DISPLAY_SCALE) * pixelPitch;
+            
+            for (int c = 0; c < WIDTH; c++) {
+                unsigned int fillColor = 0;
+                if (cpu -> display[r*WIDTH + c]) {
+                    fillColor = 0xFFFFFFFF;
+                } else {
+                    fillColor = 0xFF000000;
+                }
+                
+                for (int cOffset = 0; cOffset < DISPLAY_SCALE; cOffset++) {
+                    row[c*DISPLAY_SCALE + cOffset] = fillColor;
+                }
+            }
+
+            for (int rOffset = 1; rOffset < DISPLAY_SCALE; rOffset++) {
+                memcpy(row + rOffset*pixelPitch, row, WIDTH*DISPLAY_SCALE * sizeof(unsigned int));
+            }
+        }
+
+        SDL_BlitSurface(data -> drawSurface, NULL, data -> windowSurface, NULL);
+        SDL_UpdateWindowSurface(data -> window);
+    }
+
+    SDL_Event stallEvent = {};
+    while (cpu -> waitingForInput) {
+        do {
+            SDL_WaitEvent(&stallEvent);
+        } while (stallEvent.type != SDL_EVENT_KEY_DOWN && stallEvent.type != SDL_EVENT_QUIT);
+
+        if (stallEvent.type == SDL_EVENT_QUIT) {
+            return SDL_APP_SUCCESS;
+        }
+
+        unsigned short mask = getInputMask(stallEvent.key.scancode);
+        if (mask) {
+            cpu -> input |= mask;
+            break;
+        }
+    }
+
+    SDL_Delay(16);
 
     return SDL_APP_CONTINUE;
 }
